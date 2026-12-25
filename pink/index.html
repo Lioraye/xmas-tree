@@ -59,6 +59,7 @@
 <div id="vol">&#10022; VOL.2 &middot; COSMIC OBSERVER EDITION</div>
 <div id="title">王名宇の专属圣诞树</div>
 <div id="sub">CELESTIAL NEBULA TREE</div>
+<div id="love"><div class="l1">你属于天意</div></div>
 <div id="hint">点一下屏幕 播放音乐</div>
 <div id="music" class="off" title="音乐 开/关">&#9835;</div>
 <script>
@@ -537,7 +538,7 @@
 
     /* 不规则光雾：几条长短不一、缓慢摆动的光带 */
     for (let k = 0; k < 6; k++){
-      const ang = tNow * 0.05 + k * 1.047 + Math.sin(tNow * 0.4 + k) * 0.12;
+      const ang = tNow * 0.0045 + k * 1.047 + Math.sin(tNow * 0.4 + k) * 0.12;
       const len = s * (2.6 + 1.8 * Math.abs(Math.sin(tNow * 0.33 + k * 2.1))) * (1 + 0.6 * flash);
       const aa = 0.09 + 0.05 * Math.sin(tNow * 0.7 + k * 1.7);
       const g = ctx.createLinearGradient(cx, sy0, cx + Math.cos(ang) * len, sy0 + Math.sin(ang) * len);
@@ -553,7 +554,7 @@
 
     /* 细星芒：60 根长短不一的放射光，撑开星的光晕 */
     for (let i = 0; i < 30; i++){
-      const ang = i * 2.39996 + tNow * (0.015 + (i % 4) * 0.006);
+      const ang = i * 2.39996 + tNow * (0.0045 + (i % 4) * 0.0006);
       const r1 = ((i * 37) % 100) / 100;
       const r2 = ((i * 61) % 100) / 100;
       const len = s * (1.10 + 4.6 * r1) * (1 + 0.45 * flash);
@@ -583,7 +584,7 @@
     ctx.closePath(); ctx.fill();
 
     /* 星体：白色发光描边 + 内部柔光（不用金色切面） */
-    const rot = Math.sin(tNow * 0.5) * 0.06;
+    const rot = tNow * 0.0045;
     const R1 = s * 1.16, R2 = s * 0.50;
     ctx.save();
     ctx.translate(cx, sy0);
@@ -680,7 +681,7 @@
 
     if (!textShown && tNow > T_TEXT){
       textShown = true;
-      ['vol', 'title', 'sub'].forEach(function(id){
+      ['vol', 'title', 'sub', 'love'].forEach(function(id){
         document.getElementById(id).classList.add('on');
       });
     }
