@@ -122,11 +122,11 @@
 
   /* 星云 */
   const NEB = [
-    { dx: -0.24, dy: -0.14, r: 0.56, c: '132,86,255', a: 0.24, ph: 0.0 },
-    { dx:  0.27, dy: -0.03, r: 0.46, c: '84,116,255', a: 0.20, ph: 1.4 },
-    { dx:  0.03, dy:  0.26, r: 0.66, c: '116,66,224', a: 0.18, ph: 2.6 },
-    { dx: -0.32, dy:  0.30, r: 0.44, c: '186,118,255', a: 0.16, ph: 3.3 },
-    { dx:  0.33, dy: -0.32, r: 0.40, c: '66,92,206', a: 0.15, ph: 4.4 }
+    { dx: -0.24, dy: -0.14, r: 0.60, c: '140,80,255', a: 0.36, ph: 0.0 },
+    { dx:  0.27, dy: -0.03, r: 0.50, c: '80,110,255', a: 0.30, ph: 1.4 },
+    { dx:  0.03, dy:  0.26, r: 0.72, c: '118,60,230', a: 0.30, ph: 2.6 },
+    { dx: -0.32, dy:  0.30, r: 0.48, c: '196,110,255', a: 0.26, ph: 3.3 },
+    { dx:  0.33, dy: -0.32, r: 0.44, c: '66,92,220', a: 0.24, ph: 4.4 }
   ];
 
   /* ---------- 构建 ---------- */
@@ -148,13 +148,17 @@
 
   function buildTree(){
     tree.length = 0;
-    const N = Math.round(clamp(16500 * (W * H) / (1280 * 800), 6000, 16500));
+    const N = Math.round(clamp(15500 * (W * H) / (1280 * 800), 5800, 15500));
     const cols = [
-      ['rgba(255,252,255,1)', 0.38],
-      ['rgba(214,198,255,1)', 0.27],
-      ['rgba(255,182,226,1)', 0.16],
-      ['rgba(255,214,152,1)', 0.09],
-      ['rgba(196,236,255,1)', 0.10]
+      ['rgba(255,253,255,1)', 0.30],   // 白
+      ['rgba(226,214,255,1)', 0.20],   // 淡紫
+      ['rgba(255,190,232,1)', 0.13],   // 粉
+      ['rgba(226,148,255,1)', 0.08],   // 紫粉
+      ['rgba(158,224,255,1)', 0.08],   // 天蓝
+      ['rgba(150,255,224,1)', 0.05],   // 薄荷
+      ['rgba(255,214,150,1)', 0.07],   // 金
+      ['rgba(255,158,168,1)', 0.05],   // 珊瑚
+      ['rgba(160,178,255,1)', 0.04]    // 靛蓝
     ];
     for (let i = 0; i < N; i++){
       const t = Math.sqrt(Math.random());                  // 0 顶 → 1 底
@@ -171,9 +175,9 @@
       const spk = Math.random() < 0.05;
       tree.push({
         ang: ang, rad: rad, y: y,
-        col: col, size: spk ? rnd(1.05, 1.85) : rnd(0.34, 0.92),
-        alpha: spk ? 1 : rnd(0.62, 1),
-        spk: spk, glow: spk || Math.random() < 0.018,
+        col: col, size: spk ? rnd(0.95, 1.60) : rnd(0.26, 0.68),
+        alpha: spk ? 1 : rnd(0.55, 1),
+        spk: spk, glow: spk || Math.random() < 0.014,
         ph: Math.random() * PI2, sp: rnd(1.2, 3.4),
         rev: T_TREE + t * T_TREE_DUR
       });
@@ -192,6 +196,20 @@
         col: Math.random() < 0.55 ? 'rgba(255,246,226,1)' : (Math.random() < 0.5 ? 'rgba(210,198,255,1)' : 'rgba(255,206,150,1)'),
         size: rnd(0.45, 1.35), alpha: 0.30 + 0.70 * fall,
         ph: Math.random() * PI2, sp: rnd(0.8, 2.6)
+      });
+    }
+  }
+
+  const snow = [];
+  function buildSnow(){
+    snow.length = 0;
+    const n = Math.round(clamp(W / 19, 16, 46));
+    for (let i = 0; i < n; i++){
+      snow.push({
+        x: Math.random() * W, y: Math.random() * H,
+        r: rnd(1.5, 5.0), vy: rnd(16, 46), ph: Math.random() * PI2,
+        sway: rnd(8, 26), a: rnd(0.30, 0.70),
+        pink: Math.random() < 0.32
       });
     }
   }
@@ -231,7 +249,7 @@
     groundY = TREE_H * 0.52;
     starS = Math.max(14, Math.min(34, TREE_H * 0.060));
 
-    buildBokeh(); buildStars(); buildTree(); buildGlitter();
+    buildSnow(); buildBokeh(); buildStars(); buildTree(); buildGlitter();
   }
 
   /* ---------- 背景 ---------- */
@@ -332,15 +350,35 @@
       const ring = RINGS[i];
       const segs = 96;
       const maxA = prog * PI2;
+
+      /* 先铺一层很淡的宽线，做轨道自身的光晕 */
+      ctx.beginPath();
+      let p0 = ringPoint(ring, 0);
+      ctx.moveTo(p0.x, p0.y);
+      for (let j = 1; j <= segs; j++){
+        const a = j / segs * PI2;
+        if (a > maxA) break;
+        const pt = ringPoint(ring, a);
+        ctx.lineTo(pt.x, pt.y);
+      }
+      ctx.globalAlpha = 0.055 * prog;
+      ctx.strokeStyle = 'rgba(' + ring.col + ',1)';
+      ctx.lineWidth = 6.5;
+      ctx.stroke();
+      ctx.globalAlpha = 0.09 * prog;
+      ctx.lineWidth = 3.0;
+      ctx.stroke();
+
+      /* 主轨道线：前亮后暗 */
       let prev = ringPoint(ring, 0);
       for (let j = 1; j <= segs; j++){
         const a = j / segs * PI2;
         if (a > maxA) break;
         const pt = ringPoint(ring, a);
-        const kk = clamp((pt.k - 0.80) / 0.55, 0, 1);          // 前亮后暗
-        ctx.globalAlpha = clamp((0.26 + 0.30 * kk) * (0.35 + 0.65 * prog), 0, 1);
+        const kk = clamp((pt.k - 0.80) / 0.55, 0, 1);
+        ctx.globalAlpha = clamp((0.22 + 0.30 * kk) * (0.35 + 0.65 * prog), 0, 1);
         ctx.strokeStyle = 'rgba(' + ring.col + ',1)';
-        ctx.lineWidth = (0.7 + 1.1 * kk) * clamp(ring.r, 0.6, 1.4);
+        ctx.lineWidth = (0.55 + 0.85 * kk) * clamp(ring.r, 0.6, 1.4);
         ctx.beginPath();
         ctx.moveTo(prev.x, prev.y);
         ctx.lineTo(pt.x, pt.y);
@@ -348,28 +386,34 @@
         prev = pt;
       }
 
-      /* 环上的光珠 */
+      /* 环上的光珠：沿轨道拉长的光晕（不是圆球） */
       for (let b = 0; b < ring.beads.length; b++){
         const bd = ring.beads[b];
+        const dir = bd.sp >= 0 ? 1 : -1;
         const a = bd.a + tNow * bd.sp + rotY * 0.6;
-        if (prog < 0.98 && ((a % PI2) + PI2) % PI2 > prog * PI2) continue;
-        /* 尾巴：后面几颗渐隐 */
-        for (let q = 4; q >= 0; q--){
-          const aa = a - Math.sign(bd.sp) * q * 0.045;
-          const pt = ringPoint(ring, aa);
-          const fade = 1 - q / 5;
-          const gr = (7 + 13 * fade) * pt.k;
-          ctx.globalAlpha = 0.30 * fade * prog;
-          ctx.drawImage(SPR_W, pt.x - gr, pt.y - gr, gr * 2, gr * 2);
+        const wrap = ((a % PI2) + PI2) % PI2;
+        if (prog < 0.98 && wrap > prog * PI2) continue;
+
+        for (let q = -7; q <= 2; q++){
+          const pp = ringPoint(ring, a + dir * q * 0.021);
+          const f = Math.exp(-Math.abs(q + 1.2) / 2.6);
+          const gr = (4 + 7.5 * f) * pp.k;
+          ctx.globalAlpha = 0.15 * f * prog;
+          ctx.drawImage(SPR_W, pp.x - gr, pp.y - gr, gr * 2, gr * 2);
         }
+
         const pt = ringPoint(ring, a);
-        const gr = 15 * pt.k;
-        ctx.globalAlpha = 0.55 * prog;
-        ctx.drawImage(SPR_W, pt.x - gr, pt.y - gr, gr * 2, gr * 2);
+        /* 核心 + 小十字星芒 */
         ctx.globalAlpha = clamp(0.85 * prog, 0, 1);
         ctx.fillStyle = 'rgba(' + bd.col + ',1)';
-        const rr = 1.8 * pt.k;
-        ctx.beginPath(); ctx.arc(pt.x, pt.y, rr, 0, PI2); ctx.fill();
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, 1.5 * pt.k, 0, PI2); ctx.fill();
+        ctx.strokeStyle = 'rgba(255,255,255,' + (0.42 * prog).toFixed(3) + ')';
+        ctx.lineWidth = 0.85;
+        const sp = 5.5 * pt.k;
+        ctx.beginPath();
+        ctx.moveTo(pt.x - sp, pt.y); ctx.lineTo(pt.x + sp, pt.y);
+        ctx.moveTo(pt.x, pt.y - sp); ctx.lineTo(pt.x, pt.y + sp);
+        ctx.stroke();
       }
     }
     ctx.globalAlpha = 1;
@@ -392,7 +436,7 @@
 
       const tw = 0.55 + 0.45 * Math.sin(tNow * p.sp + p.ph);
       const spark = 1 + 0.8 * Math.exp(-dt / 0.20);
-      let al = p.alpha * pv * (0.42 + 0.58 * tw) * (0.55 + 0.45 * k) * spark * 0.84;
+      let al = p.alpha * pv * (0.42 + 0.58 * tw) * (0.55 + 0.45 * k) * spark * 0.95;
       al = clamp(al, 0, 1);
       if (al < 0.015) continue;
 
@@ -484,15 +528,47 @@
     ctx.save();
     ctx.globalCompositeOperation = 'lighter';
 
-    /* 大光晕（白 → 淡紫） */
-    const haloR = s * (4.6 + 6 * flash);
-    const hg = ctx.createRadialGradient(cx, sy0, s * 0.10, cx, sy0, haloR);
-    hg.addColorStop(0.00, 'rgba(255,253,246,' + (0.44 * pulse + 0.5 * flash).toFixed(3) + ')');
-    hg.addColorStop(0.26, 'rgba(232,224,255,' + (0.20 + 0.22 * flash).toFixed(3) + ')');
-    hg.addColorStop(0.60, 'rgba(190,176,255,' + (0.07 + 0.08 * flash).toFixed(3) + ')');
-    hg.addColorStop(1.00, 'rgba(150,130,255,0)');
+    /* 星晕：中心小柔光（不再是圆盘） */
+    const coreR = s * (1.5 + 1.0 * flash);
+    const hg = ctx.createRadialGradient(cx, sy0, 0, cx, sy0, coreR);
+    hg.addColorStop(0.00, 'rgba(255,254,250,' + (0.48 * pulse + 0.40 * flash).toFixed(3) + ')');
+    hg.addColorStop(0.40, 'rgba(240,234,255,0.14)');
+    hg.addColorStop(1.00, 'rgba(190,176,255,0)');
     ctx.fillStyle = hg;
-    ctx.beginPath(); ctx.arc(cx, sy0, haloR, 0, PI2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, sy0, coreR, 0, PI2); ctx.fill();
+
+    /* 不规则光雾：几条长短不一、缓慢摆动的光带 */
+    for (let k = 0; k < 6; k++){
+      const ang = tNow * 0.05 + k * 1.047 + Math.sin(tNow * 0.4 + k) * 0.12;
+      const len = s * (2.6 + 1.8 * Math.abs(Math.sin(tNow * 0.33 + k * 2.1))) * (1 + 0.6 * flash);
+      const aa = 0.09 + 0.05 * Math.sin(tNow * 0.7 + k * 1.7);
+      const g = ctx.createLinearGradient(cx, sy0, cx + Math.cos(ang) * len, sy0 + Math.sin(ang) * len);
+      g.addColorStop(0.00, 'rgba(232,222,255,' + aa.toFixed(3) + ')');
+      g.addColorStop(0.55, 'rgba(210,196,255,' + (aa * 0.35).toFixed(3) + ')');
+      g.addColorStop(1.00, 'rgba(180,164,255,0)');
+      ctx.strokeStyle = g;
+      ctx.lineWidth = s * (0.55 + 0.30 * Math.sin(tNow * 0.45 + k * 1.3));
+      ctx.beginPath(); ctx.moveTo(cx, sy0);
+      ctx.lineTo(cx + Math.cos(ang) * len, sy0 + Math.sin(ang) * len);
+      ctx.stroke();
+    }
+
+    /* 细星芒：60 根长短不一的放射光，撑开星的光晕 */
+    for (let i = 0; i < 30; i++){
+      const ang = i * 2.39996 + tNow * (0.015 + (i % 4) * 0.006);
+      const r1 = ((i * 37) % 100) / 100;
+      const r2 = ((i * 61) % 100) / 100;
+      const len = s * (1.10 + 4.6 * r1) * (1 + 0.45 * flash);
+      const al = (0.04 + 0.19 * r2) * (0.7 + 0.3 * pulse);
+      const g = ctx.createLinearGradient(cx, sy0, cx + Math.cos(ang) * len, sy0 + Math.sin(ang) * len);
+      g.addColorStop(0.00, 'rgba(252,250,255,' + al.toFixed(3) + ')');
+      g.addColorStop(1.00, 'rgba(196,180,255,0)');
+      ctx.strokeStyle = g;
+      ctx.lineWidth = 0.7 + 0.9 * r2;
+      ctx.beginPath(); ctx.moveTo(cx, sy0);
+      ctx.lineTo(cx + Math.cos(ang) * len, sy0 + Math.sin(ang) * len);
+      ctx.stroke();
+    }
 
     /* 向下光柱：光从星星灌进树里 */
     const beamBottom = cy + topY + TREE_H * 0.46;
@@ -564,24 +640,6 @@
     ctx.beginPath(); ctx.arc(0, -s * 0.12, s * 0.95, 0, PI2); ctx.fill();
     ctx.restore();
 
-    /* 柔和光芒 */
-    ctx.save();
-    ctx.translate(cx, sy0);
-    ctx.rotate(tNow * 0.09);
-    const rays = 16;
-    for (let i = 0; i < rays; i++){
-      const long = (i % 2 === 0);
-      const len = s * (long ? 3.0 : 1.8) * (1 + 1.5 * flash);
-      const ang = i * PI2 / rays;
-      const g = ctx.createLinearGradient(0, 0, Math.cos(ang) * len, Math.sin(ang) * len);
-      g.addColorStop(0, 'rgba(252,248,255,' + (long ? 0.24 : 0.11) + ')');
-      g.addColorStop(1, 'rgba(206,190,255,0)');
-      ctx.strokeStyle = g;
-      ctx.lineWidth = long ? 1.7 : 0.9;
-      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(ang) * len, Math.sin(ang) * len); ctx.stroke();
-    }
-    ctx.restore();
-
     ctx.restore();
 
     /* 开场整屏白闪 */
@@ -598,6 +656,24 @@
     }
   }
 
+  /* ---------- 前景雪花（大一点、慢一点、不多） ---------- */
+  function drawSnow(){
+    const sIn = clamp((tNow - 1.0) / 2.0, 0, 1);
+    if (sIn <= 0) return;
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < snow.length; i++){
+      const f = snow[i];
+      const y = ((f.y + f.vy * tNow) % (H + 80)) - 40;
+      const x = f.x + Math.sin(tNow * 0.65 + f.ph) * f.sway;
+      const r = f.r * 3.0;
+      ctx.globalAlpha = clamp(f.a * sIn * (0.7 + 0.3 * Math.sin(tNow * 1.1 + f.ph)), 0, 1);
+      const sp = f.pink ? SPR_P : SPR_W;
+      ctx.drawImage(sp, x - r, y - r, r * 2, r * 2);
+    }
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
   /* ---------- 主循环 ---------- */
   function frame(ts){
     if (!lastTs) lastTs = ts;
@@ -611,6 +687,7 @@
     drawRings();
     drawGlitter();
     drawStar();
+    drawSnow();
 
     if (!textShown && tNow > T_TEXT){
       textShown = true;
