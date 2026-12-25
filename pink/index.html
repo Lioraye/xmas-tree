@@ -59,7 +59,6 @@
 <div id="vol">&#10022; VOL.2 &middot; COSMIC OBSERVER EDITION</div>
 <div id="title">王名宇の专属圣诞树</div>
 <div id="sub">CELESTIAL NEBULA TREE</div>
-<div id="love"><div class="l1">因为想陪你走更远</div></div>
 <div id="hint">点一下屏幕 播放音乐</div>
 <div id="music" class="off" title="音乐 开/关">&#9835;</div>
 <script>
@@ -681,7 +680,7 @@
 
     if (!textShown && tNow > T_TEXT){
       textShown = true;
-      ['vol', 'title', 'sub', 'love'].forEach(function(id){
+      ['vol', 'title', 'sub'].forEach(function(id){
         document.getElementById(id).classList.add('on');
       });
     }
