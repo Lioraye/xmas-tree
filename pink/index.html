@@ -478,20 +478,27 @@
     ctx.fillStyle = 'rgba(255,236,190,0.95)'; ctx.fill();
 
     /* 蝴蝶结 */
-    const by = y0 + dy * 0.55, bowW = bw * 0.30, bowH = bh * 0.22;
-    ctx.fillStyle = '#ffe0a4';
-    ctx.beginPath(); ctx.ellipse(-bowW * 0.55, by - bowH * 0.35, bowW, bowH, -0.55, 0, PI2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse( bowW * 0.55, by - bowH * 0.35, bowW, bowH,  0.55, 0, PI2); ctx.fill();
+    const by = y0 + dy * 0.50, bowW = bw * 0.20, bowH = bh * 0.135;
+    ctx.fillStyle = '#ffe3ab';
+    ctx.beginPath(); ctx.ellipse(-bowW * 1.05, by - bowH * 0.30, bowW, bowH, -0.50, 0, PI2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse( bowW * 1.05, by - bowH * 0.30, bowW, bowH,  0.50, 0, PI2); ctx.fill();
+    /* 两条飘带 */
+    ctx.beginPath();
+    ctx.moveTo(-bw * 0.055, by); ctx.lineTo(-bw * 0.20, by + bh * 0.24);
+    ctx.lineTo(-bw * 0.09, by + bh * 0.22); ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo( bw * 0.055, by); ctx.lineTo( bw * 0.20, by + bh * 0.24);
+    ctx.lineTo( bw * 0.09, by + bh * 0.22); ctx.closePath(); ctx.fill();
     ctx.fillStyle = '#ffd184';
-    ctx.beginPath(); ctx.arc(0, by - bowH * 0.25, bw * 0.055, 0, PI2); ctx.fill();
+    ctx.beginPath(); ctx.arc(0, by - bowH * 0.22, bw * 0.05, 0, PI2); ctx.fill();
 
-    /* 高光 */
-    ctx.fillStyle = 'rgba(255,255,255,0.35)';
+    /* 高光（限制在正面内） */
+    ctx.fillStyle = 'rgba(255,255,255,0.30)';
     ctx.beginPath();
     ctx.moveTo(x0 + bw * 0.10, y0 + bh * 0.06);
-    ctx.lineTo(x0 + bw * 0.26, y0 + bh * 0.06);
-    ctx.lineTo(x0 + bw * 0.14, bh * 0.96);
-    ctx.lineTo(x0 + bw * 0.04, bh * 0.96);
+    ctx.lineTo(x0 + bw * 0.24, y0 + bh * 0.06);
+    ctx.lineTo(x0 + bw * 0.16, y0 + bh * 0.90);
+    ctx.lineTo(x0 + bw * 0.05, y0 + bh * 0.90);
     ctx.closePath(); ctx.fill();
 
     ctx.restore();
