@@ -59,7 +59,8 @@
 <div id="vol">&#10022; VOL.2 &middot; COSMIC OBSERVER EDITION</div>
 <div id="title">王名宇の专属圣诞树</div>
 <div id="sub">CELESTIAL NEBULA TREE</div>
-<div id="love"><div class="l1">圣诞快乐，王名宇</div></div>
+<div id="love"><div class="l1">因为想陪你走更远</div></div>
+<div id="hint">点一下屏幕 播放音乐</div>
 <div id="music" class="off" title="音乐 开/关">&#9835;</div>
 <script>
 (function(){
@@ -206,8 +207,8 @@
     for (let i = 0; i < n; i++){
       snow.push({
         x: Math.random() * W, y: Math.random() * H,
-        r: rnd(1.5, 5.0), vy: rnd(16, 46), ph: Math.random() * PI2,
-        sway: rnd(8, 26), a: rnd(0.30, 0.70), pink: false
+        r: rnd(2.2, 7.0), vy: rnd(16, 44), ph: Math.random() * PI2,
+        sway: rnd(8, 26), a: rnd(0.55, 0.95), pink: false
       });
     }
   }
@@ -654,7 +655,7 @@
       const f = snow[i];
       const y = ((f.y + f.vy * tNow) % (H + 80)) - 40;
       const x = f.x + Math.sin(tNow * 0.65 + f.ph) * f.sway;
-      const r = f.r * 3.0;
+      const r = f.r * 3.2;
       ctx.globalAlpha = clamp(f.a * sIn * (0.7 + 0.3 * Math.sin(tNow * 1.1 + f.ph)), 0, 1);
       const sp = f.pink ? SPR_P : SPR_W;
       ctx.drawImage(sp, x - r, y - r, r * 2, r * 2);
@@ -703,9 +704,15 @@
     return bgmUrl;
   }
 
+  const hintEl = document.getElementById('hint');
   function syncBtn(){
-    if (musicOn) btn.classList.remove('off');
-    else btn.classList.add('off');
+    if (musicOn){
+      btn.classList.remove('off');
+      hintEl.textContent = '点击 ♪ 关闭音乐';
+    } else {
+      btn.classList.add('off');
+      hintEl.textContent = '点一下屏幕 播放音乐';
+    }
   }
 
   function startMusic(){
